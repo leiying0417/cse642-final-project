@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8"/>
+	<title>LLM Token Costs: The Problem, the Background, and Three Vendor Solutions</title>
+	<style type="text/css">
+		@page { size: 8.5in 11in; margin: 1in }
+		p { line-height: 200%; text-align: left; orphans: 2; widows: 2; margin-bottom: 0.08in; direction: ltr; background: transparent }
+		p.western { font-family: "Times New Roman", serif; font-size: 12pt }
+		p.cjk { font-size: 12pt }
+		h1 { color: #000000; line-height: 150%; text-align: left; page-break-inside: avoid; orphans: 2; widows: 2; margin-top: 0.08in; margin-bottom: 0.08in; direction: ltr; background: transparent; page-break-after: avoid }
+		h1.western { font-family: "Calibri", serif; font-size: 14pt; font-weight: bold }
+		h1.cjk { font-family: "ＭＳ ゴシック"; font-size: 14pt; font-weight: bold }
+		h1.ctl { font-family: ; font-size: 14pt; font-weight: bold }
+		h2 { color: #000000; line-height: 150%; text-align: left; page-break-inside: avoid; orphans: 2; widows: 2; margin-top: 0.08in; margin-bottom: 0.08in; direction: ltr; background: transparent; page-break-after: avoid }
+		h2.western { font-family: "Calibri", serif; font-size: 12pt; font-weight: bold }
+		h2.cjk { font-family: "ＭＳ ゴシック"; font-size: 12pt; font-weight: bold }
+		h2.ctl { font-family: ; font-size: 13pt; font-weight: bold }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><p class="western" style="margin-bottom: 0in"><a href="../index.html">← Back to my page</a> · <a href="../calculator.html">Cost Calculator</a></p><p align="center" style="letter-spacing: 0.3pt; line-height: 150%; border-top: none; border-bottom: 1.00pt solid #4f81bd; border-left: none; border-right: none; padding-top: 0in; padding-bottom: 0.06in; padding-left: 0in; padding-right: 0in">
+<font color="#000000"><font face="Calibri, serif"><font size="5" style="font-size: 18pt"><b>LLM
+Token Costs: The Problem, the Background, and Three Vendor Solutions</b></font></font></font></p>
+<p class="western" align="center" style="margin-bottom: 0in">Leiying
+Wang</p>
+<p class="western" align="center" style="margin-bottom: 0in">CSE642 –
+Agentic AI and Application</p>
+<p class="western" align="center" style="margin-bottom: 0.17in">November
+28, 2026</p>
+<p class="western" style="margin-bottom: 0in">Large language models
+(LLMs) now power agents that write code, answer customers, and search
+the web. These agents can cost far more than teams expect. This
+report explains the cost problem, why it arose, and how three vendors
+try to solve it. It ends with a short guide on which tool fits which
+need.</p>
+<h1 class="western">1. The Problem</h1>
+<p class="western" style="margin-bottom: 0in">A token is a small
+piece of text. One token is about three quarters of an English word.</p>
+<p class="western" style="margin-bottom: 0in">LLM services charge by
+the token. Input is the text you send in. Output is the text the
+model writes back. Output costs much more than input, often five to
+eight times more. The bill is input tokens times the input price,
+plus output tokens times the output price.</p>
+<p class="western" style="margin-bottom: 0in">An agent makes this
+bill hard to predict. It decides at run time how many calls to make.
+It may retry a failed tool call. It may add tool results to its
+context and send the whole context again. Each step adds tokens. The
+final cost is unknown until the bill arrives.</p>
+<p class="western" style="margin-bottom: 0in">The industry has no
+single name for this field. Three names are used:</p>
+<p class="western" style="margin-bottom: 0in">LLM observability: the
+tools that watch what a model does, call by call.</p>
+<p class="western" style="margin-bottom: 0in">FinOps for AI, also
+called AI cost management: the finance rules that control AI spend.</p>
+<p class="western" style="margin-bottom: 0in">Tokenomics: tokens as
+the money of the AI stack.</p>
+<p class="western" style="margin-bottom: 0in">The table below lists
+prices per one million tokens. Prices change often. These prices are
+from November 2026.</p>
+<p class="western" style="margin-bottom: 0in">Check the latest prices on the pricing pages of <a href="https://platform.openai.com/pricing">OpenAI</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic</a>, and <a href="https://ai.google.dev/gemini-api/docs/pricing">Google</a>.</p>
+<center>
+	<table width="624" cellpadding="7" cellspacing="0">
+		<col width="193"/>
+		<col width="194"/>
+		<col width="193"/>
+		<tr valign="top">
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><b>Model</b></font></font></p>
+			</td>
+			<td width="194" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><b>Input
+				price per 1M tokens</b></font></font></p>
+			</td>
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><b>Output
+				price per 1M tokens</b></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">GPT-5</span></font></font></p>
+			</td>
+			<td width="194" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$1.25</span></font></font></p>
+			</td>
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$10.00</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">GPT-5
+				nano</span></font></font></p>
+			</td>
+			<td width="194" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$0.05</span></font></font></p>
+			</td>
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$0.40</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Claude
+				Opus 5</span></font></font></p>
+			</td>
+			<td width="194" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$5.00</span></font></font></p>
+			</td>
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$25.00</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Claude
+				Sonnet 5</span></font></font></p>
+			</td>
+			<td width="194" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$2.00</span></font></font></p>
+			</td>
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$10.00</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Claude
+				Haiku 4.5</span></font></font></p>
+			</td>
+			<td width="194" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$1.00</span></font></font></p>
+			</td>
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$5.00</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Gemini
+				2.5 Flash-Lite</span></font></font></p>
+			</td>
+			<td width="194" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$0.10</span></font></font></p>
+			</td>
+			<td width="193" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">$0.40</span></font></font></p>
+			</td>
+		</tr>
+	</table>
+</center>
+<p class="western" style="margin-bottom: 0in">A top model can cost 10
+to 20 times more than its small brother on the same task. GPT-5
+output costs $10 per million tokens, GPT-5 nano $0.40. Claude Opus 5
+costs $25, Claude Haiku 4.5 $5. The model you pick matters more than
+the provider you pick.</p>
+<p class="western" style="margin-bottom: 0in">The number of tokens
+per task also swings widely. Splunk measured these ranges in June
+2026. A simple search task (RAG) uses 2,000 to 10,000 tokens. A
+tool-using agent uses 20,000 to 60,000 tokens. Cursor, a coding
+agent, used about 188,000 tokens per task on the SWE-bench test set.
+The same task can cost much more from day to day, if the agent loops
+or chases a dead end.</p>
+<p class="western" style="margin-bottom: 0in">Real cases show what
+happens without cost control. Uber gave Claude Code to about 5,000
+engineers in December 2025. By April 2026 it had used up its full
+2026 budget for AI coding tools, in about four months. Heavy users
+cost $500 to $2,000 per engineer per month, so Uber later capped
+spend at about $1,500 per month per tool. Microsoft gave Claude Code
+to thousands of engineers in December 2025. By June 2026 it began to
+cancel most of those licences and move staff to GitHub Copilot, in
+part over cost. Both cases were reported by Forbes and Fortune.
+Neither company confirmed the numbers. One other story told of a
+company that spent about $500 million on Claude in one month. No name
+and no bill were shown, so this report does not treat it as fact.</p>
+<h1 class="western">2. Background and Earlier Attempts</h1>
+<p class="western" style="margin-bottom: 0in">Three changes came
+together. First, pricing moved from flat licences to pay per token.
+Spend is now made by software. Second, agents moved from one-shot
+prompts to loops that run on their own. The number of calls is
+decided by the data. Third, adoption moved faster than rules. Coding
+agents reached thousands of engineers in weeks, before budgets
+existed. In 2026 the FinOps Foundation found that 98 percent of
+FinOps teams now manage AI spend, up from 31 percent two years
+before.</p>
+<p class="western" style="margin-bottom: 0in">Old cloud FinOps does
+not fit this problem. It was built for servers. A server can be
+tagged and counted. It has an owner and a fixed hourly price. An LLM
+call is different. It lasts about two seconds. It leaves no server to
+tag. One shared key hides who spent what. A monthly review is too
+slow. A bad loop can burn a month of budget in a weekend. One firm
+saw $87,000 a month of Anthropic spend as a single line item. It
+could not tell which customer caused it. Token-level tracking later
+showed that two customers caused 78 percent of the cost but paid only
+12 percent of the revenue.</p>
+<p class="western" style="margin-bottom: 0in">Before dedicated tools
+existed, teams tried manual fixes. Each one helped a little.</p>
+<p class="western" style="margin-bottom: 0in">Shorter prompts. Cut
+long system prompts and trim old history. It helps, but it can hurt
+quality.</p>
+<p class="western" style="margin-bottom: 0in">Smaller models for easy
+tasks. Use a small model for simple work. Save the top model for hard
+thinking. The 10 to 20 times price gap makes this the biggest lever
+after caching. But each task needs a test first.</p>
+<p class="western" style="margin-bottom: 0in">Prompt caching.
+Providers charge about 90 percent less for cached input. But caching
+cuts input cost only, never output cost. It also needs an exact
+match, and the cache lives for minutes only.</p>
+<p class="western" style="margin-bottom: 0in">Semantic caching. If a
+new question is close to an old one, return the old answer. No model
+call is needed. But a loose match can give a wrong answer.</p>
+<p class="western" style="margin-bottom: 0in">Batch API. Work that
+can wait costs about 50 percent less in batch mode.</p>
+<p class="western" style="margin-bottom: 0in">Agents made all of this
+worse. Agents decide how many calls to make, which tools to call, how
+much context to carry, and whether to retry. They do all of this with
+no human check on each step. A three-step agent can cost five to
+seven times a single call, not three times. Add sub-agents with their
+own context, and long coding tasks of 30,000 to 188,000 tokens. The
+cost per task becomes a wide range with a long, costly tail. That is
+why the old playbook fails on agents. The vendors in the next section
+sell tracing and control in the request path, not just dashboards.</p>
+<h1 class="western">3. Three Vendor Solutions</h1>
+<p class="western" style="margin-bottom: 0in">Three tools take three
+different angles. Helicone logs. Portkey controls. LangSmith traces
+and tests.</p>
+<h2 class="western">3.1 Helicone</h2>
+<p class="western" style="margin-bottom: 0in">Helicone is an
+open-source observability platform and AI gateway. It sits between
+your app and the model provider, and it works with more than 100
+models. It is the only one of the three that is fully open source and
+can run on your own servers.</p>
+<p class="western" style="margin-bottom: 0in">To use it, change the
+base URL of your OpenAI client to Helicone. That is often a one-line
+change. Every request is then logged with its prompt, answer, token
+count, cost, latency, and errors. You can tag each request with a
+user or a session, so cost can be traced to a customer or a workflow.
+It also offers caching, rate limits, and fallbacks.</p>
+<p class="western" style="margin-bottom: 0in">The hosted plans,
+checked 28 November 2026, are: Hobby, free, up to 10,000 requests a
+month; Pro, $79 a month; Team, $799 a month. You still pay the model
+provider for the tokens. Its honest limit is its future. Mintlify
+bought Helicone in March 2026 and said it would run in maintenance
+mode. It still gets security fixes and new models, but no big new
+features. Even so, it is a poor choice for a new project in late
+2026. See the <a href="https://www.helicone.ai/pricing">Helicone pricing page</a>.</p>
+<h2 class="western">3.2 Portkey</h2>
+<p class="western" style="margin-bottom: 0in">Portkey is an AI
+gateway and control plane. It is the most control-focused of the
+three. It gives one OpenAI-style API for more than 1,600 models. It
+is the only one that stops bad spend before the call is made.</p>
+<p class="western" style="margin-bottom: 0in">To use it, point your
+app at the Portkey gateway. You can set budgets and rate limits per
+virtual key, in dollars or in tokens. If one model fails, it falls
+back to another. It retries failed calls and stops calls that break a
+rule. It also offers caching, including semantic caching, and more
+than 50 guardrails.</p>
+<p class="western" style="margin-bottom: 0in">Its price is not clear
+today. The Developer plan was free, up to 10,000 logs a month. The
+Production plan was $49 a month, last checked in October 2026. But on
+28 November 2026 its pricing page redirected to Palo Alto Networks,
+so the standalone price is not confirmed. Model charges are paid
+separately, through your own keys. Its honest limit is its owner.
+Palo Alto Networks bought Portkey in May 2026, and the product is now
+the Prisma AIRS AI Gateway. Its future price and plan are not clear,
+and the free plan keeps logs for only three days. See the <a href="https://portkey.ai/">Portkey site</a> for the current offer.</p>
+<h2 class="western">3.3 LangSmith</h2>
+<p class="western" style="margin-bottom: 0in">LangSmith is
+LangChain's platform for tracing and testing agents. It is the
+testing layer for the LangChain and LangGraph world. It also works
+with other tools, such as the OpenAI and Anthropic SDKs. It is the
+only one built around agent traces and tests, not gateway requests.</p>
+<p class="western" style="margin-bottom: 0in">To use it, add the SDK
+or set an environment variable. For LangChain apps, tracing needs no
+code change. Each run of an agent becomes a trace. A trace shows the
+tokens and cost of the whole run, step by step, including tool calls.
+Cost comes from token counts and a built-in price table, or you can
+set it by hand. It also has built-in tests, data sets, and a tool
+that finds why an agent failed and suggests a fix.</p>
+<p class="western" style="margin-bottom: 0in">The hosted plans,
+checked 28 November 2026, are: Developer, free, up to 5,000 traces a
+month; Plus, $39 per seat a month; Enterprise, custom price. Extra
+traces cost $5 per 1,000. Its honest limit is twofold. It is closed
+source, and self-hosting needs the Enterprise plan. Its own bill also
+grows when agents talk a lot. See the <a href="https://www.langchain.com/pricing">LangSmith pricing page</a>.</p>
+<center>
+	<table width="624" cellpadding="7" cellspacing="0">
+		<col width="141"/>
+		<col width="142"/>
+		<col width="142"/>
+		<col width="141"/>
+		<tr valign="top">
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<br/>
+
+				</p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><b>Helicone</b></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><b>Portkey</b></font></font></p>
+			</td>
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><b>LangSmith</b></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">What
+				it is</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Open-source
+				observability + gateway</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">AI
+				gateway and control plane</span></font></font></p>
+			</td>
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Tracing
+				and testing platform</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">How
+				you add it</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Change
+				the base URL to Helicone</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Point
+				your app at the gateway URL</span></font></font></p>
+			</td>
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">SDK
+				or environment variable</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Cost
+				control in the path?</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Caching,
+				rate limits, fallbacks</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Yes:
+				budgets and rate limits per key</span></font></font></p>
+			</td>
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Newer
+				gateway controls; core product observes, tests</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Open
+				source?</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Yes,
+				Apache-2.0</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Gateway
+				core MIT; control plane hosted</span></font></font></p>
+			</td>
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">No,
+				closed source</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Entry
+				price</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Free
+				Hobby, 10k requests a month</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Free
+				Developer, 10k logs a month</span></font></font></p>
+			</td>
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Free
+				Developer, 5k traces a month</span></font></font></p>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Honest
+				limit</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Maintenance
+				mode since March 2026</span></font></font></p>
+			</td>
+			<td width="142" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Bought
+				by Palo Alto Networks; price and plan unclear</span></font></font></p>
+			</td>
+			<td width="141" style="border: 1px solid #000000; padding: 0in 0.08in"><p class="western" align="left" style="orphans: 2; widows: 2; margin-top: 0.03in">
+				<font face="Times New Roman, serif"><font size="2" style="font-size: 10pt"><span style="font-weight: normal">Closed
+				source; Enterprise-only self-hosting; bill grows with chatter</span></font></font></p>
+			</td>
+		</tr>
+	</table>
+</center>
+<p class="western" style="margin-bottom: 0in">Faros.ai is worth one
+short note. It is listed under “Token Optimization” in the course
+toolbox. It is not a gateway or a tracer. It is a Token Engineering
+platform for coding agents only, such as Claude Code, Codex, and
+Cursor. It links token spend to tickets, commits, and pull requests.
+It asks a different question: not “what did this call cost”, but
+“was the spend worth what it shipped”. Its key idea is cost per
+shipped result, not cost per token. It has no public price.</p>
+<h1 class="western">Conclusion</h1>
+<p class="western" style="margin-bottom: 0in">Pick the tool by your
+need. If you want open source and simple logging, Helicone fits, but
+mind the maintenance mode. If you want to enforce budgets before the
+call, Portkey fits, but mind the new owner. If you want to debug and
+test agents, LangSmith fits. The main lesson is simple. Watch cost
+per task, not just cost per token. A cheap model that fails and
+retries can cost more than a good model that works the first time.</p>
+<h1 class="western">References</h1>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+1. Splunk. “The New Currency of AI: Tokenomics Govern Agentic AI
+Costs.” 26 June 2026.
+https://www.splunk.com/en_us/blog/artificial-intelligence/ai-tokenomics-govern-agentic-ai-costs-with-splunk.html</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+2. FinOps Foundation. “State of FinOps 2026.” Announced 19
+February 2026.
+https://www.linuxfoundation.org/press/state-of-finops-survey-ai-value-and-skills-top-priorities-as-finops-matures-across-technology-value-98-manage-ai-90-saas-64-licensing-48-data-center-1</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+3. Helicone. Pricing. Checked 28 November 2026.
+https://www.helicone.ai/pricing</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+4. Portkey. Homepage. Checked 28 November 2026. https://portkey.ai/
+Pricing page redirected to Palo Alto Networks on 28 November 2026:
+https://www.paloaltonetworks.com/ai-security/ai-gateway</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+5. LangChain. LangSmith Pricing. Checked 28 November 2026.
+https://www.langchain.com/pricing</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+6. LangChain. LangSmith Cost Tracking.
+https://docs.langchain.com/langsmith/cost-tracking</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+7. Faros. “AI Coding Cost Optimization.” 22 July 2026, updated 24
+August 2026. https://www.faros.ai/blog/ai-coding-cost-optimization</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+8. Memetik. GPT-5 API Pricing. Checked 28 September 2026.
+https://www.memetik.ai/guides/gpt-5-api-pricing</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+9. Spheron. LLM API Pricing Comparison: GPT, Claude, Gemini, DeepSeek
+2026. August 2026.
+https://www.spheron.network/blog/llm-api-pricing-comparison-gpt-claude-gemini-deepseek-2026/</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+10. Telerik. “AI Cost Visibility Before the Invoice.”
+https://www.telerik.com/blogs/ai-cost-visibility-before-the-invoice</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+11. LeanOps. “Traditional FinOps Breaks on AI Workloads.”
+https://leanopstech.com/blog/finops-for-ai-2026/</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+12. HackerNoon. “Two Acquisitions Deep, Two Still Standing: What’s
+Really Happening to Open-Source LLM Observability.” 27 August 2026.
+https://hackernoon.com/two-acquisitions-deep-two-still-standing-whats-really-happening-to-open-source-llm-observability</p>
+<p class="western" style="line-height: 100%; text-indent: -0.25in; margin-left: 0.25in; margin-bottom: 0.06in">
+13. Qovery. “$500 Million in One Month: What Happens When AI Has No
+Guardrails.” 2026.
+https://www.qovery.com/blog/500-million-in-one-month-what-happens-when-ai-has-no-guardrails
+(summarises Forbes and Fortune reporting on the Uber and Microsoft
+cases)</p>
+<h1 class="western">Appendix: AI Tools Used</h1>
+<p class="western" style="margin-bottom: 0in">I used one AI tool for
+this paper: Muse, an AI assistant from Meta. I asked its
+deep-research mode to search the web for sources on LLM token costs,
+model prices, and the three vendors in this paper: Helicone, Portkey,
+and LangSmith.</p>
+<p class="western" style="margin-bottom: 0in">My research prompt
+asked for the problem and its industry names, the background and
+earlier attempts, and one section on each vendor, with prices,
+differences, and limits. My drafting prompt asked for simple words,
+short sentences, and the three-part structure of this assignment.</p>
+<p class="western" style="margin-bottom: 0in">The outputs were a
+research summary with source links and dates, and the draft of this
+paper. I read the draft myself. I checked the numbers against the
+sources. I fixed the errors I found. I am responsible for the final
+text.</p>
+<p class="western" style="margin-bottom: 0in"><a href="../index.html">← Back to my page</a> · <a href="../calculator.html">Cost Calculator</a></p>
+</body>
+</html>
