@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leiying Wang — CSE642</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Instrument+Sans:wght@400;500&display=swap");
+
+:root {
+  --paper: #f6f1e8;
+  --ink: #1f2a2e;
+  --muted: #5d6a6e;
+  --accent: #b4532a;
+  --rule: #d9d0bf;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Instrument Sans", Georgia, sans-serif; line-height: 1.6; }
+.page { max-width: 720px; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+nav { display: flex; justify-content: space-between; font-size: 0.95rem; color: var(--muted); }
+nav a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; margin: 4rem 0 1rem; letter-spacing: -0.01em; }
+.intro { font-size: 1.15rem; color: var(--muted); max-width: 34em; }
+h2 { font-family: "Newsreader", Georgia, serif; font-weight: 400; font-size: 1.1rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 4rem 0 1rem; }
+.skill { border-top: 1px solid var(--rule); padding: 1.1rem 0; display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; }
+.skill strong { font-family: "Newsreader", Georgia, serif; font-size: 1.15rem; }
+.coursework { border-top: 1px solid var(--rule); padding: 1.1rem 0; }
+.coursework a { color: var(--ink); }
+.coursework p { margin: 0.3rem 0 0; color: var(--muted); }
+.cta { display: inline-block; margin-top: 3rem; padding: 0.7rem 1.4rem; background: var(--accent); color: #fff; text-decoration: none; border-radius: 2px; }
+@media (max-width: 560px) { .skill { grid-template-columns: 1fr; gap: 0.2rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav>
+    <span>Leiying Wang</span>
+    <span><a href="homework3/index.html">Homework 3</a> · <a href="calculator.html">Cost Calculator</a></span>
+  </nav>
+  <h1>MBA student and educator turning 30 years in schools into business-ready skills.</h1>
+  <p class="intro">Twenty years as an elementary school principal and Special-Grade Chinese Language Teacher, now an MBA student learning data analytics and AI tools for education.</p>
+  <h2>What I do</h2>
+  <div class="skill">
+    <strong>School leadership</strong>
+    <span>Led an elementary school as principal for 20 years.</span>
+  </div>
+  <div class="skill">
+    <strong>Chinese language teaching</strong>
+    <span>Special-Grade Teacher of Chinese Language.</span>
+  </div>
+  <div class="skill">
+    <strong>Curriculum design</strong>
+    <span>Brought golf to young students around 2011.</span>
+  </div>
+  <h2>Coursework</h2>
+  <div class="coursework">
+    <a href="homework3/index.html">Homework 3: LLM Token Costs — The Problem, the Background, and Three Vendor Solutions</a>
+    <p>CSE642 Agentic AI and Application, November 28, 2026. A research report on token costs and LLM observability, comparing Helicone, Portkey, and LangSmith.</p>
+  </div>
+  <div class="coursework">
+    <a href="calculator.html">Token Cost Calculator</a>
+    <p>New for the final project: pick a model, enter tokens, see the cost.</p>
+  </div>
+  <a class="cta" href="mailto:LEIYING.WANG@ICLOUD.COM">Say hello</a>
+</div>
+</body>
+</html>

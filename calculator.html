@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Cost Calculator — Leiying Wang</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Instrument+Sans:wght@400;500&display=swap");
+
+:root {
+  --paper: #f6f1e8;
+  --ink: #1f2a2e;
+  --muted: #5d6a6e;
+  --accent: #b4532a;
+  --rule: #d9d0bf;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Instrument Sans", Georgia, sans-serif; line-height: 1.6; }
+.page { max-width: 720px; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+nav { display: flex; justify-content: space-between; font-size: 0.95rem; color: var(--muted); }
+nav a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; margin: 4rem 0 1rem; letter-spacing: -0.01em; }
+.intro { font-size: 1.15rem; color: var(--muted); max-width: 34em; }
+h2 { font-family: "Newsreader", Georgia, serif; font-weight: 400; font-size: 1.1rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 4rem 0 1rem; }
+label { display: block; margin-top: 1.5rem; font-weight: 500; }
+select, input { display: block; width: 100%; margin-top: 0.4rem; padding: 0.7rem; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 2px; }
+button { margin-top: 1.5rem; padding: 0.7rem 1.4rem; background: var(--accent); color: #fff; border: none; border-radius: 2px; font: inherit; cursor: pointer; }
+.result { display: none; margin-top: 2rem; border-top: 1px solid var(--rule); padding-top: 1.1rem; }
+.result p { margin: 0.3rem 0; }
+.result .total { font-family: "Newsreader", Georgia, serif; font-size: 1.4rem; }
+table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+th, td { text-align: left; padding: 0.6rem 0.4rem; border-top: 1px solid var(--rule); }
+th { color: var(--muted); font-weight: 500; }
+.note { color: var(--muted); font-size: 0.95rem; }
+footer { margin-top: 4rem; border-top: 1px solid var(--rule); padding-top: 1.1rem; color: var(--muted); font-size: 0.95rem; }
+@media (max-width: 560px) { .page { padding-top: 2.5rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav>
+    <span>Leiying Wang</span>
+    <span><a href="index.html">Home</a> · <a href="homework3/index.html">Homework 3</a> · Cost Calculator</span>
+  </nav>
+  <h1>Token Cost Calculator</h1>
+  <p class="intro">Pick a model. Type the number of tokens. Press Calculate. You will see the cost.</p>
+
+  <label for="model">Model</label>
+  <select id="model">
+    <option value="1.25,10.00">GPT-5</option>
+    <option value="5.00,25.00">Claude Opus 5</option>
+    <option value="2.00,10.00" selected>Claude Sonnet 5</option>
+    <option value="1.00,5.00">Claude Haiku 4.5</option>
+    <option value="0.10,0.40">Gemini 2.5 Flash-Lite</option>
+  </select>
+
+  <label for="inputTokens">Input tokens</label>
+  <input id="inputTokens" type="number" min="0" step="1" value="1000000" placeholder="Example: 1000000">
+
+  <label for="outputTokens">Output tokens</label>
+  <input id="outputTokens" type="number" min="0" step="1" value="50000" placeholder="Example: 50000">
+
+  <button id="calcBtn" type="button">Calculate</button>
+
+  <div class="result" id="result">
+    <p>Input cost: <span id="inputCost">$0.00</span></p>
+    <p>Output cost: <span id="outputCost">$0.00</span></p>
+    <p class="total">Total cost: <span id="totalCost">$0.00</span></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Cost = tokens ÷ 1,000,000 × price. Output tokens cost more than input tokens. Example: 1,000,000 input tokens and 50,000 output tokens with GPT-5 cost $1.25 + $0.50 = $1.75.</p>
+
+  <h2>Prices</h2>
+  <p class="note">Prices from November 2026, from my Homework 3 report. Prices are per 1 million tokens.</p>
+  <table>
+    <tr>
+      <th>Model</th>
+      <th>Input price per 1M tokens</th>
+      <th>Output price per 1M tokens</th>
+    </tr>
+    <tr>
+      <td>GPT-5</td>
+      <td>$1.25</td>
+      <td>$10.00</td>
+    </tr>
+    <tr>
+      <td>Claude Opus 5</td>
+      <td>$5.00</td>
+      <td>$25.00</td>
+    </tr>
+    <tr>
+      <td>Claude Sonnet 5</td>
+      <td>$2.00</td>
+      <td>$10.00</td>
+    </tr>
+    <tr>
+      <td>Claude Haiku 4.5</td>
+      <td>$1.00</td>
+      <td>$5.00</td>
+    </tr>
+    <tr>
+      <td>Gemini 2.5 Flash-Lite</td>
+      <td>$0.10</td>
+      <td>$0.40</td>
+    </tr>
+  </table>
+  <p class="note">Prices change often. Check the latest prices before you plan a budget.</p>
+
+  <footer>Leiying Wang — CSE642 Agentic AI and Application</footer>
+</div>
+<script>
+function formatMoney(n) {
+  return "$" + n.toFixed(2);
+}
+
+function calculate() {
+  var parts = document.getElementById("model").value.split(",");
+  var inPrice = parseFloat(parts[0]);
+  var outPrice = parseFloat(parts[1]);
+  var inTokens = parseFloat(document.getElementById("inputTokens").value);
+  var outTokens = parseFloat(document.getElementById("outputTokens").value);
+  if (isNaN(inTokens) || inTokens < 0) { inTokens = 0; }
+  if (isNaN(outTokens) || outTokens < 0) { outTokens = 0; }
+  var inCost = inTokens / 1000000 * inPrice;
+  var outCost = outTokens / 1000000 * outPrice;
+  var total = inCost + outCost;
+  document.getElementById("inputCost").textContent = formatMoney(inCost);
+  document.getElementById("outputCost").textContent = formatMoney(outCost);
+  document.getElementById("totalCost").textContent = formatMoney(total);
+  document.getElementById("result").style.display = "block";
+}
+
+document.getElementById("calcBtn").addEventListener("click", calculate);
+</script>
+</body>
+</html>
